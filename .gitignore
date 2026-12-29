@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.DS_Store
+
+# 本地数据与运行环境（不入库）：logs / profiles / ports.json
+data/
+.pi/
+# 临时代码 / 中间产物（src/tmp 只保留 .gitkeep）
+src/tmp/*
+!src/tmp/.gitkeep

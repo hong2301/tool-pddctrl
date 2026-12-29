@@ -1,0 +1,8 @@
+{
+  "port": 11000,
+  "profile": "port-11000",
+  "url": "https://mobile.yangkeduo.com/login.html",
+  "phone": "15016325502",
+  "wechatContact": "泰运",
+  "wechatCtrl": "C:/Users/jiang/.pi/agent/skills/wechat-ctrl/wechat_ctrl.exe"
+}
