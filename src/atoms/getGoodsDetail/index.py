@@ -93,11 +93,12 @@ def getGoodsDetail(link=DEFAULT_LINK):
 
     返回统一格式 {'code','msg','result'}：
         成功 result = {
-            goods_id, title, price: {group, normal, line},
+            goods_id, title,
+            price: [{spec, group, normal, sku_id, on_sale, quantity}],  # 一个规格一个价（来自 skus）
             params: [{key, values}],           # 商品详情参数（品牌/材质/款式…）
             images: [{url, ocr}],              # 商品轮播图
             detail_images: [{url, ocr}],       # 详情图
-            ocr_text: '全部图片 OCR 合并文本',
+            ocr_text: '全部图片 OCR 合并文本（按行去重）',
             skus: [{skuId, specs, groupPrice, normalPrice, quantity, isOnsale, thumbUrl}],
             url: 当前页面地址,
         }
@@ -170,23 +171,26 @@ def getGoodsDetail(link=DEFAULT_LINK):
              len(images) + len(detail_images), len(keys), OCR_WORKERS,
              time.time() - t_ocr, len(ocr_text))
 
+    skus = data.get('skus') or []
     result = {
         'goods_id': data.get('goodsID'),
         'title': data.get('goodsName') or '',
-        'price': {
-            'group': data.get('minGroupPrice'),
-            'normal': data.get('minNormalPrice'),
-            'line': data.get('linePrice'),
-            'max_group': data.get('maxGroupPrice'),
-            'max_normal': data.get('maxNormalPrice'),
-        },
+        # 价格是「一个规格一个值」：每个 SKU 一行（拼团价/单买价）
+        'price': [{
+            'spec': ' / '.join(s.get('specs') or []),
+            'group': s.get('groupPrice'),
+            'normal': s.get('normalPrice'),
+            'sku_id': s.get('skuId'),
+            'on_sale': bool(s.get('isOnsale')),
+            'quantity': s.get('quantity'),
+        } for s in skus],
         'sales_tip': data.get('sideSalesTip') or '',
         'params': [{'key': x.get('key'), 'values': x.get('values') or []}
                    for x in (data.get('goodsProperty') or [])],
         'images': images,
         'detail_images': detail_images,
         'ocr_text': ocr_text,
-        'skus': data.get('skus') or [],
+        'skus': skus,
         'url': tab.url,
     }
     log.info('成功：%s | 图 %d + 详情 %d | OCR %d 字',

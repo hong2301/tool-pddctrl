@@ -76,7 +76,7 @@ PYTHONPATH=src python -c "from atoms.getGoodsDetail.index import getGoodsDetail;
 | [isLogin](src/atoms/isLogin/index.md) | `isLogin(port=11000)` | 判断指定端口的浏览器当前是否已登录拼多多（读 cookie `PDDAccessToken` + `pdd_user_id`） |
 | [checkVerify](src/atoms/checkVerify/index.md) | `checkVerify(port=None)` | 检测当前是否出现安全校验（跳 `psnl_verification.html` / 页面提示验证） |
 | [queryGoods](src/atoms/queryGoods/index.md) | `queryGoods(keyword='手机壳', sort='default', pages=1)` | 搜索商品：关键词 + 排序（default/_sales/price/_price）+ 滚动加载，监听 `/proxy/api/search` → 商品 `{name, price, image_ocr, link}`（图片 4 线程 OCR + 按行去重） |
-| [getGoodsDetail](src/atoms/getGoodsDetail/index.md) | `getGoodsDetail(link='https://mobile.yangkeduo.com/goods.html?goods_id=914457413016')` | 商品链接 → React fiber 取标题/价格/详情参数/商品图/详情图，图片并发 OCR + 按行去重 |
+| [getGoodsDetail](src/atoms/getGoodsDetail/index.md) | `getGoodsDetail(link='https://mobile.yangkeduo.com/goods.html?goods_id=914457413016')` | 商品链接 → React fiber 取标题/价格(一个规格一个值)/详情参数/商品图/详情图，图片并发 OCR + 按行去重 |
 
 ### 执行函数（`src/features/`，0 个）
 

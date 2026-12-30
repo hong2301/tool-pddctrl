@@ -13,6 +13,7 @@ import base64
 import os
 import subprocess
 import tempfile
+import time
 
 from module.config import loadConfig
 from module.logger import getLogger
@@ -56,14 +57,8 @@ def _upscalePng(png, min_side=520):
         return png
 
 
-def _qrPng(tab):
-    """从页面拿二维码 → png bytes（拿不到返回 b''）。
-
-    实测 psnl_verification 扫码页的二维码是 **SVG 画的**（viewBox 53x53，249x249px），
-    不在 img/canvas 里：原尺寸截图（改尺寸会被父容器裁剪 → 只剩上部分！）后再用最近邻放大。
-    实在没有再找 data:image / canvas / 大图 URL。
-    """
-    # 1) SVG 二维码（原尺寸截图 → 放大）
+def _qrFromSvg(tab):
+    """SVG 二维码（原尺寸截图 → 最近邻放大）；没有返回 b''。"""
     try:
         hit = tab.run_js(r"""
           var svgs = [...document.querySelectorAll('svg')].map(function(e){ return {e:e, r:e.getBoundingClientRect()}; })
@@ -85,8 +80,11 @@ def _qrPng(tab):
                 return _upscalePng(png)
     except Exception as e:                      # noqa: BLE001
         log.warning('SVG 二维码截图失败：%s', e)
+    return b''
 
-    # 2) img(data:image) / canvas / 大图 URL
+
+def _qrFromImg(tab):
+    """img(data:image) / canvas / 大图 URL 二维码；没有返回 b''。"""
     try:
         src = tab.run_js(r"""
           var cands = [];
@@ -119,6 +117,23 @@ def _qrPng(tab):
     except Exception as e:                      # noqa: BLE001
         log.warning('二维码下载失败：%s', e)
         return b''
+
+
+def _qrPng(tab, wait=6.0):
+    """从页面拿二维码 → png bytes（拿不到返回 b''）。
+
+    实测 psnl_verification 扫码页的二维码是 **SVG 画的**（viewBox 53x53，249/300px），
+    不在 img/canvas 里：原尺寸截图（改尺寸会被父容器裁剪 → 只剩上部分！）后再用最近邻放大。
+    页面加载是异步的，**轮询最多 wait 秒**等二维码渲染出来。
+    实在没有再找 data:image / canvas / 大图 URL。
+    """
+    deadline = time.time() + wait
+    while time.time() < deadline:
+        png = _qrFromSvg(tab)
+        if png:
+            return png
+        time.sleep(0.5)
+    return _qrFromImg(tab)
 
 
 def _wechatSend(args):
