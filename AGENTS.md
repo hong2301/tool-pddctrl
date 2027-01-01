@@ -32,7 +32,7 @@ pddctrl/
 - 测试控制台：`python src/console/console.py`（默认 `0.0.0.0:8789`，8788 被头歌控制器占用），自动列出全部函数并生成表单；只改代码不用重启（按 mtime 自动 reload）
 - 临时代码不要放项目根，统一放 `src/tmp/`
 - 文档同步：新增/改动函数要同步 `<函数>/index.md`、`src/atoms/index.md`（或 features）、`src/index.md`、本文件
-- 安全校验：`queryGoods` / `getGoodsDetail` 每次加载后都用 `module.verify.handleVerify(tab, scene)` 检查；碰到 `psnl_verification.html` 自动把二维码（SVG 原尺寸截图→最近邻放大）发微信给 `config.json` 的 `wechatContact`（泰运）+ 一句短文字，函数返回 `fail('出现安全校验：二维码已发微信给「泰运」，扫码后重试')`
+- 安全校验：`queryGoods` / `getGoodsDetail` 每次加载后都用 `module.verify.handleVerify(tab, scene)` 检查；碰到 `psnl_verification.html` 自动把二维码图片（SVG 原尺寸截图→最近邻放大）发微信给 `config.json` 的 `wechatContact`（泰运）（**只发图不发文字**），然后返回 `fail('出现安全校验：二维码已发微信给「泰运」，扫码后重试')`；发送失败/没找到二维码也 `fail`（直接停止，必须过验证）
 - 风控：拼多多频控很严，短时间多次自动搜索/点排序会进「系统繁忙，请稍后再试」（几分钟恢复）；更重的风控会把 `/proxy/api/search` 响应加密成 `{"rc-res-data": ...}`（页面自身能解密，脚本拿不到 items；重新登录换 session 可恢复）。**不要循环刷**
 - 搜索页必须走真实链路（首页→搜索框→中间页→搜索），直接 `tab.get(search_result.html?search_key=...)` 会被风控；排序按钮用 JS click（坐标点击会被下拉遮罩挡住）；「综合」是下拉（要点菜单项「综合排序」）
 - 页面数据：商品搜索靠监听 `/proxy/api/search`；商品详情/搜索页有时也能从 React fiber（`__reactContainer$` → `memoizedProps.goods`）拿

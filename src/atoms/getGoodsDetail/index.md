@@ -40,7 +40,7 @@ def getGoodsDetail(link='https://mobile.yangkeduo.com/goods.html?goods_id=914457
 ### 流程
 
 1. `tab.get(link)` + `doc_loaded()`
-2. 轮询（0.5s 间隔，最多 15s）：页面跳 `psnl_verification` → `module.verify.handleVerify`（二维码发微信给泰运 + 短文字）后 `fail`；否则跑 fiber 脚本直到拿到 goods 数据
+2. 轮询（0.5s 间隔，最多 15s）：页面跳 `psnl_verification` → `module.verify.handleVerify`（只把二维码图片发微信给泰运，不发文字）后 `fail`；否则跑 fiber 脚本直到拿到 goods 数据
 3. OCR：`module.ocr.ocrMany` **多线程并发**（`OCR_WORKERS=4`）识别 `topGallery` + `detailGallery` 的图片，**按 URL 去 query 后的 base 去重**（主图和详情图同一张只识别一次；默认链接合计 10 张）
 4. 汇总 `ocr_text`：全部图片 OCR 文本拼起来，用 `module.ocr.dedupeLines` **按行去重**（删重复行/空行，保持首次出现顺序）
 

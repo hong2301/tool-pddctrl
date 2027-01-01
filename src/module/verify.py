@@ -1,4 +1,4 @@
-"""安全校验自动求助（module 公共依赖）：页面跳到 psnl_verification 时，把二维码发微信给联系人 + 简短文字。
+"""安全校验自动求助（module 公共依赖）：页面跳到 psnl_verification 时，只把二维码图片发微信给联系人（不发文字）。
 
 被 queryGoods / getGoodsDetail 的每次加载操作后调用：
 
@@ -6,7 +6,7 @@
     if r: return r
 
 二维码来源：页面上大尺寸的 data:image img 或 canvas（兜底：大图 url 下载）。
-微信发送：wechat_ctrl.exe send --contact <wechatContact> --file <qr.png> + --text <短文字>。
+微信发送：wechat_ctrl.exe send --contact <wechatContact> --file <qr.png>（只发图，不发文字）。
 联系人与 exe 路径读项目根 config.json（wechatContact / wechatCtrl）。
 """
 import base64
@@ -152,7 +152,7 @@ def _wechatSend(args):
 
 
 def notifyVerify(tab, scene=''):
-    """把当前安全校验页的二维码发微信给联系人 + 一段简短文字。
+    """把当前安全校验页的二维码图片发微信给联系人（只发图）。
 
     返回 {'notified': bool, 'qr': 二维码文件路径或'', 'contact': 联系人, 'detail': str}
     """
@@ -173,13 +173,11 @@ def notifyVerify(tab, scene=''):
         log.warning('安全校验：没找到二维码（url=%s）', (tab.url or '')[:120])
         return info
 
+    # 只发二维码图片，不发文字；发送失败就是失败（调用方直接停，必须过验证）
     ok_file, out1 = _wechatSend(['send', '--contact', contact, '--file', qr_path])
-    text = ('拼多多安全校验（%s）：请用拼多多 App 扫一下上面二维码' % scene
-            if scene else '拼多多安全校验：请用拼多多 App 扫一下上面二维码')
-    ok_text, out2 = _wechatSend(['send', '--contact', contact, '--text', text])
     info['notified'] = bool(ok_file)
-    info['detail'] = (out1 or out2)[:160]
-    log.info('安全校验二维码已发微信给「%s」：file=%s text=%s', contact, ok_file, ok_text)
+    info['detail'] = out1[:160]
+    log.info('安全校验二维码发微信给「%s」：%s', contact, ok_file)
     return info
 
 
@@ -189,5 +187,5 @@ def handleVerify(tab, scene=''):
         return None
     info = notifyVerify(tab, scene)
     msg = (f'出现安全校验：二维码已发微信给「{info["contact"]}」，扫码后重试'
-           if info.get('notified') else '出现安全校验（二维码没发出去）')
+           if info.get('notified') else f'出现安全校验，但二维码没发出去（{info.get("detail") or "没找到二维码"}）')
     return fail(msg, info)

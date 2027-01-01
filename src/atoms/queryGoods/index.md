@@ -54,7 +54,7 @@ Content-Type: application/json
    - `tab.get('https://mobile.yangkeduo.com/')` 首页 → 点搜索框 `div._2fnObgNt`
    - 进搜索中间页 `relative_goods.html` → `input[type=search]` 输入关键词 → 点「搜索」按钮 `div.RuSDrtii`
    - 页面跳转 `search_result.html?search_key=...&refer_page_*...`（带 refer 参数）
-2. 等排序栏 `div._1xKtLcOh` 出现（最多 10s）；期间遇到 `psnl_verification`（安全校验）→ `module.verify.handleVerify`（二维码发微信给泰运 + 短文字）后 `fail`；「系统繁忙」→ `fail`
+2. 等排序栏 `div._1xKtLcOh` 出现（最多 10s）；期间遇到 `psnl_verification`（安全校验）→ `module.verify.handleVerify`（只把二维码图片发微信给泰运，不发文字）后 `fail`；「系统繁忙」→ `fail`
    （进搜索页后、点排序后、滚动加载前都做同样的安全校验检查）
 3. 排序栏出现后再等 `SETTLE_SECONDS=3s` 才操作（页面刚渲染就立刻点会被风控）
 4. `tab.listen.start('/proxy/api/search')`
